@@ -12,18 +12,61 @@
     return ((parts[0] || "")[0] || "") + (parts.length > 1 ? parts[parts.length - 1][0] : "");
   }
 
-  /* ---------- "Edit site" tab: only in browsers signed in to the editor ---------- */
-  (function editTab() {
+  /* ---------- Team-only navbar items: "Edit site" tab + "Useful Links" ----------
+     Shown only in browsers signed in to the editor. To change the links, edit USEFUL_LINKS. */
+  var USEFUL_LINKS = [
+    { label: "CS 491 Website", url: "https://www.cs.bilkent.edu.tr/~cs4912/current/CS491.html" },
+    { label: "Meeting Reservation", url: "https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ1GCeICQpRWF_TSPnZbmmwFkVdMJyXfSsQDAwzBQwvKDe1kcq5Kdpo0UzMiKIofhLspgL1BCMVQ" }
+  ];
+  var linkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+
+  function showTeamNav() {
+    var tabs = document.querySelector(".tabs");
+    if (!tabs) return;
+    if (!tabs.querySelector('a[href="admin.html"]')) {
+      var edit = document.createElement("li");
+      edit.className = "team-only";
+      edit.innerHTML = '<a href="admin.html">Edit site</a>';
+      tabs.appendChild(edit);
+    }
+    if (!tabs.querySelector(".useful")) {
+      var li = document.createElement("li");
+      li.className = "useful team-only";
+      li.innerHTML =
+        '<button type="button" class="useful-toggle" aria-expanded="false" aria-label="Useful links">' + linkIcon + '<span>Links</span></button>' +
+        '<span class="useful-label">Useful Links:</span>' +
+        '<span class="useful-links">' + USEFUL_LINKS.map(function (l) {
+          return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>';
+        }).join("") + '</span>';
+      tabs.appendChild(li);
+      var btn = li.querySelector(".useful-toggle");
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = li.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function (e) {
+        if (!li.contains(e.target)) { li.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { li.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+      });
+    }
+    document.body.classList.add("is-editor");
+  }
+  function hideTeamNav() {
+    document.querySelectorAll(".tabs .useful").forEach(function (el) { el.remove(); });
+    document.querySelectorAll(".tabs .team-only").forEach(function (el) { el.remove(); });
+    if (!document.querySelector('.tabs a[href="admin.html"]')) document.body.classList.remove("is-editor");
+  }
+  window.veteranTeamNav = { show: showTeamNav, hide: hideTeamNav };
+
+  (function teamNav() {
     var signedIn = false;
     try {
       signedIn = !!(window.localStorage.getItem("veteran-admin-token") || window.sessionStorage.getItem("veteran-admin-token"));
     } catch (e) {}
-    var tabs = document.querySelector(".tabs");
-    if (!signedIn || !tabs || tabs.querySelector('a[href="admin.html"]')) return;
-    var li = document.createElement("li");
-    li.innerHTML = '<a href="admin.html">Edit site</a>';
-    tabs.appendChild(li);
-    document.body.classList.add("is-editor");
+    if (signedIn) showTeamNav();
   })();
 
   /* ---------- Floating bubbles ---------- */

@@ -117,6 +117,7 @@
   </div>
 </div>
 
+<script src="site.js"></script>
 <script>
 (function () {
   "use strict";
@@ -425,7 +426,7 @@
       var btn = document.getElementById("signin-btn");
       btn.disabled = true; btn.textContent = "Checking…";
       signIn(document.getElementById("tok").value, document.getElementById("remember").checked)
-        .then(render)
+        .then(function () { window.veteranTeamNav && window.veteranTeamNav.show(); render(); })
         .catch(function (e) { token = ""; renderSignIn(friendly(e, "signin")); });
     };
   }
@@ -542,6 +543,7 @@
       case "signout":
         if (dirty && !window.confirm("You have unsaved changes. Sign out anyway?")) return;
         clearItem("veteran-admin-token"); token = ""; me = null; data = null; dirty = false; lastMsg = null;
+        window.veteranTeamNav && window.veteranTeamNav.hide();
         return renderSignIn();
       case "team-add": data.team.push({ name: "New member", photo: "", logbook: "" }); break;
       case "team-del":
@@ -626,7 +628,7 @@
   var savedTok = getItem("veteran-admin-token");
   if (savedTok) {
     signIn(savedTok, !!(LS && LS.getItem("veteran-admin-token"))).then(render).catch(function (e) {
-      token = ""; clearItem("veteran-admin-token"); renderSignIn(friendly(e, "signin"));
+      token = ""; clearItem("veteran-admin-token"); window.veteranTeamNav && window.veteranTeamNav.hide(); renderSignIn(friendly(e, "signin"));
     });
   } else {
     renderSignIn();

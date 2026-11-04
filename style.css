@@ -262,7 +262,57 @@ footer svg { width: 20px; height: 20px; }
 }
 
 
-/* Signed-in team members get a third tab; hide the wordmark earlier so it fits */
+/* ---------- Team-only navbar items (signed-in members) ---------- */
+.tabs { align-items: center; }
+.tabs .useful {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  padding-left: 22px; border-left: 1px solid var(--line);
+}
+.useful-label { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.useful-links { display: flex; flex-direction: column; line-height: 1.35; }
+.tabs .useful-links a { font-size: 14px; font-weight: 600; color: var(--blue-dark); }
+.tabs .useful-links a:hover { color: var(--green); }
+.useful-toggle {
+  display: none; align-items: center; gap: 5px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: 700 18px var(--font); color: var(--ink);
+}
+.useful-toggle svg { width: 18px; height: 18px; color: var(--blue-dark); }
+.useful-toggle:hover { color: var(--hover); }
+
+/* Narrower screens: Useful Links collapses into a small dropdown */
+@media (max-width: 1080px) {
+  body.is-editor .tabs { gap: 20px; }
+  .tabs .useful { padding-left: 0; border-left: 0; }
+  .useful-label { display: none; }
+  .useful-toggle { display: inline-flex; }
+  .useful-links {
+    display: none;
+    position: absolute; top: calc(100% + 14px); right: 0; z-index: 60;
+    min-width: 210px; gap: 10px; padding: 14px 16px;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .12);
+  }
+  .useful-links::before {
+    content: "Useful Links"; font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .useful.open .useful-links { display: flex; }
+}
+@media (max-width: 760px) {
+  body.is-editor .tabs { gap: 16px; }
+  .useful-toggle { font-size: 15px; }
+}
+/* Phones: hide the wordmark and tighten tabs so the extra items fit */
 @media (max-width: 560px) {
   body.is-editor .brand span { display: none; }
+  body.is-editor .tabs { gap: 12px; }
+  body.is-editor .tabs a, body.is-editor .useful-toggle { font-size: 14px; }
+  body.is-editor .useful-toggle span { display: none; }
+  body.is-editor .useful-toggle svg { width: 20px; height: 20px; }
+}
+@media (max-width: 400px) {
+  body.is-editor .brand img { height: 36px; }
+  body.is-editor .tabs > li:nth-child(2) a { white-space: normal; display: inline-block; max-width: 84px; line-height: 1.15; text-align: center; }
 }
