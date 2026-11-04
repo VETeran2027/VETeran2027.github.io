@@ -37,6 +37,10 @@ window.SITE = {
       "src": "assets/gallery/2026-10-21-whatsapp-image-2026-10-21-at-10-50-35.jpg",
       "caption": "A productive meeting",
       "date": "2026-10-21"
+    },
+    {
+      "src": "assets/gallery/2026-11-04-screenshot-2026-11-03-at-19-51-33.jpg",
+      "caption": ""
     }
   ],
   "contact": {
