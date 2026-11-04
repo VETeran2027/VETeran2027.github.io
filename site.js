@@ -162,7 +162,7 @@
         img.alt = items[i].caption || ("Gallery photo " + (i + 1));
         cap.textContent = items[i].caption || "";
         var when = photoDate(items[i]);
-        dateEl.textContent = when ? "Uploaded " + when : "";
+        dateEl.textContent = when;
         cnt.textContent = (i + 1) + " / " + items.length;
         img.classList.remove("fading");
       }, 150);
