@@ -19,7 +19,7 @@
     .panel .note { color: var(--muted); font-size: 14px; margin: -6px 0 16px; }
 
     label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input[type=text], input[type=url], input[type=email], input[type=password] {
+    input[type=text], input[type=url], input[type=email], input[type=password], input[type=date] {
       width: 100%; font: 15px var(--font); color: var(--ink);
       padding: 9px 12px; border: 1px solid #d5dad8; border-radius: 6px; background: #fff;
     }
@@ -168,6 +168,14 @@
   function slug(s) {
     return String(s || "file").replace(/ı/g, "i").replace(/İ/g, "I").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "file";
+  }
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function photoDate(g) {
+    if (g.date != null) return g.date;
+    return (String(g.src).split("/").pop().match(/^(\d{4}-\d{2}-\d{2})-/) || [])[1] || "";
   }
   function initials(name) {
     var p = String(name || "").trim().split(/\s+/);
@@ -463,6 +471,7 @@
         '<div class="img"><img src="' + esc(imgSrc(g.src)) + '" alt=""></div>' +
         '<div class="body">' +
           '<label class="f">Caption (optional)</label><input type="text" data-bind="gallery.' + i + '.caption" value="' + esc(g.caption) + '">' +
+          '<label class="f" style="margin-top:8px">Upload date (shown under the photo)</label><input type="date" data-bind="gallery.' + i + '.date" value="' + esc(photoDate(g)) + '">' +
           (uploads[g.src] ? '<span class="tag-pending">Not saved yet</span>' : '') +
           '<div class="tools">' +
             '<button class="sbtn" type="button" data-act="gal-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' title="Move earlier">←</button>' +
@@ -472,7 +481,7 @@
         '</div></div>';
     }).join("");
     return '<div class="panel"><h3>Gallery<span class="sbtn file-btn">+ Add photos<input type="file" accept="image/*" multiple data-file="gallery-add"></span></h3>' +
-      '<p class="note">Photos are resized automatically, so phone pictures are fine. You can select several at once.</p>' +
+      '<p class="note">Photos are resized automatically, so phone pictures are fine. You can select several at once. Each photo shows the date it was uploaded; you can change it here.</p>' +
       (items ? '<div class="thumbs">' + items + '</div>' : '<p class="note">No photos yet.</p>') + '</div>';
   }
 
@@ -508,7 +517,6 @@
       '<div><label class="f">Email</label><input type="email" data-bind="contact.email" value="' + esc(c.email) + '"></div>' +
       '<div><label class="f">GitHub</label><input type="url" data-bind="contact.github" value="' + esc(c.github) + '"></div>' +
       '<div class="full"><label class="f">Address</label><input type="text" data-bind="contact.address" value="' + esc(c.address) + '"></div>' +
-      '<div><label class="f">Website</label><input type="url" data-bind="contact.website" value="' + esc(c.website) + '"></div>' +
     '</div></div>';
   }
 
@@ -593,8 +601,8 @@
         return p.then(function () {
           return processImage(f, "photo").then(function (blob) {
             return blobToB64(blob).then(function (b64) {
-              var path = uniquePath("assets/gallery/" + new Date().toISOString().slice(0, 10) + "-" + slug(f.name.replace(/\.[^.]+$/, "")), ".jpg");
-              data.gallery.push({ src: path, caption: "" });
+              var path = uniquePath("assets/gallery/" + today() + "-" + slug(f.name.replace(/\.[^.]+$/, "")), ".jpg");
+              data.gallery.push({ src: path, caption: "", date: today() });
               addUpload(path, b64, blob);
             });
           });

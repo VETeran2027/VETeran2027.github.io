@@ -35,14 +35,14 @@ window.SITE = {
   "gallery": [
     {
       "src": "assets/gallery/2026-10-21-whatsapp-image-2026-10-21-at-10-50-35.jpg",
-      "caption": "A productive meeting"
+      "caption": "A productive meeting",
+      "date": "2026-10-21"
     }
   ],
   "contact": {
     "email": "veteran_team@googlegroups.com",
     "address": "Department of Computer Engineering, Bilkent University, Çankaya, Ankara 06800, Türkiye",
-    "github": "https://github.com/VETeran2027",
-    "website": "https://veteran2027.github.io"
+    "github": "https://github.com/VETeran2027"
   },
   "documents": [
     {

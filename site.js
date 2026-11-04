@@ -140,12 +140,20 @@
     root.innerHTML =
       '<div class="frame"><img id="g-img" alt=""></div>' +
       '<div class="caption" id="g-cap"></div>' +
+      '<div class="photo-date" id="g-date"></div>' +
       '<div class="gallery-controls">' +
         '<button class="btn" id="g-prev" type="button">Back</button>' +
         '<span class="counter" id="g-count"></span>' +
         '<button class="btn" id="g-next" type="button">Forward</button>' +
       '</div>';
-    var img = document.getElementById("g-img"), cap = document.getElementById("g-cap"), cnt = document.getElementById("g-count");
+    var img = document.getElementById("g-img"), cap = document.getElementById("g-cap"), cnt = document.getElementById("g-count"), dateEl = document.getElementById("g-date");
+    // Upload date: the item's "date" field, or the date at the start of the file name (assets/gallery/2026-10-21-...).
+    function photoDate(it) {
+      var d = it.date != null ? it.date : ((String(it.src).split("/").pop().match(/^(\d{4}-\d{2}-\d{2})-/) || [])[1] || "");
+      var m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "";
+      return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    }
     function show(n) {
       i = (n + items.length) % items.length;
       img.classList.add("fading");
@@ -153,6 +161,8 @@
         img.src = items[i].src;
         img.alt = items[i].caption || ("Gallery photo " + (i + 1));
         cap.textContent = items[i].caption || "";
+        var when = photoDate(items[i]);
+        dateEl.textContent = when ? "Uploaded " + when : "";
         cnt.textContent = (i + 1) + " / " + items.length;
         img.classList.remove("fading");
       }, 150);
@@ -180,14 +190,12 @@
     var icons = {
       email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
       address: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-      github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>',
-      website: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+      github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>'
     };
     var rows = [
       ["email", "Email", c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : ""],
       ["address", "Address", c.address ? '<span>' + esc(c.address) + '</span>' : ""],
-      ["github", "GitHub", c.github ? '<a href="' + esc(c.github) + '" target="_blank" rel="noopener">' + esc(c.github.replace(/^https?:\/\//, "")) + '</a>' : ""],
-      ["website", "Website", c.website ? '<a href="' + esc(c.website) + '">' + esc(c.website.replace(/^https?:\/\//, "")) + '</a>' : ""]
+      ["github", "GitHub", c.github ? '<a href="' + esc(c.github) + '" target="_blank" rel="noopener">' + esc(c.github.replace(/^https?:\/\//, "")) + '</a>' : ""]
     ];
     box.innerHTML = rows.filter(function (r) { return r[2]; }).map(function (r) {
       return '<div class="contact-row"><div class="ico">' + icons[r[0]] + '</div><div><strong>' + r[1] + '</strong>' + r[2] + '</div></div>';
