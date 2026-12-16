@@ -74,6 +74,36 @@ window.SITE = {
           "link": ""
         }
       ]
+    },
+    {
+      "course": "Presentations",
+      "items": [
+        {
+          "title": "Introductory Presentation",
+          "link": "docs/presentations-introductory-presentation.pdf"
+        }
+      ]
+    },
+    {
+      "course": "Meeting Minutes Reports ",
+      "items": [
+        {
+          "title": "First Meeting ",
+          "link": "(Unavailable)"
+        },
+        {
+          "title": "2nd Meeting (22/10/2026)",
+          "link": "docs/meeting-minutes-reports-second-meeting-22-10-2026.pdf"
+        },
+        {
+          "title": "3rd Meeting (30/11/2026)",
+          "link": "docs/meeting-minutes-reports-third-meeting.pdf"
+        },
+        {
+          "title": "4th Meeting (16/12/2026)",
+          "link": "docs/meeting-minutes-reports-4th-meeting-16-12-2026.pdf"
+        }
+      ]
     }
   ]
 };
