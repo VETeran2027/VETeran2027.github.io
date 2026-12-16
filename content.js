@@ -50,11 +50,11 @@ window.SITE = {
       "items": [
         {
           "title": "Project Information Form",
-          "link": ""
+          "link": "docs/cs491-project-information-form.pdf"
         },
         {
-          "title": "Project Specification Report",
-          "link": ""
+          "title": "Project Specification Document",
+          "link": "docs/cs491-project-specification-report.pdf"
         },
         {
           "title": "Analysis and Requirements Report",
