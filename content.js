@@ -88,8 +88,8 @@ window.SITE = {
       "course": "Meeting Minutes Reports ",
       "items": [
         {
-          "title": "First Meeting ",
-          "link": "(Unavailable)"
+          "title": "First Meeting (Unavailable)",
+          "link": ""
         },
         {
           "title": "2nd Meeting (22/10/2026)",
