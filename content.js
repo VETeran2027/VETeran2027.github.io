@@ -58,7 +58,7 @@ window.SITE = {
         },
         {
           "title": "Analysis and Requirements Report",
-          "link": ""
+          "link": "docs/cs491-analysis-and-requirements-report.pdf"
         }
       ]
     },
