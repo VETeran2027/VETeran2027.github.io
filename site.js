@@ -212,39 +212,153 @@
     });
   })();
   /* ---------- Peeking animals (decoration only) ----------
-     Small animals hide behind the top edge of cards and pop up when the card scrolls into view;
-     hovering the card makes them pop all the way up. Not used on the Edit page. */
+     Small animals hide behind the top edge of a card and pop up when it scrolls into view, each holding
+     something that fits the card (a map on the Roadmap, a camera on the Gallery...). Hovering the card
+     makes them pop all the way up. Not on the team cards or the Edit page. */
   (function peekers() {
     if (document.querySelector(".admin-wrap")) return;
+    var INK = "#1E1712", COCOA = "#6B4226", PAPER = "#FFFDF9", GINGER = "#D9702A", GINGER_INK = "#B4531A", CARAMEL = "#C8894E";
+    function toes(x, c) { return '<path d="M' + (x - 4) + ' 83v5M' + (x + 2) + ' 83v5" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round"/>'; }
+
+    /* Each animal: head (without paws), left/right paws, eye centres, colour for closed eyes. */
     var A = {
-      cat: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M27 44 33 9 57 30Z" fill="#E07B2E"/><path d="M93 44 87 9 63 30Z" fill="#E07B2E"/><path d="M33 36 36 18 48 30Z" fill="#F4B79A"/><path d="M87 36 84 18 72 30Z" fill="#F4B79A"/><ellipse cx="60" cy="56" rx="37" ry="32" fill="#E07B2E"/><path d="M60 25v10M52 26l2 8M68 26l-2 8" stroke="#A9501A" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="60" cy="72" rx="17" ry="12" fill="#FBEBDD"/><g class="eyes"><ellipse cx="46" cy="55" rx="4.2" ry="5.4" fill="#1E1712"/><ellipse cx="74" cy="55" rx="4.2" ry="5.4" fill="#1E1712"/><circle cx="47.4" cy="53.2" r="1.4" fill="#fff"/><circle cx="75.4" cy="53.2" r="1.4" fill="#fff"/></g><path d="M56 65h8l-4 4.2z" fill="#D9746A"/><path d="M60 69c0 3-3 4.5-5.5 3.2M60 69c0 3 3 4.5 5.5 3.2" stroke="#1E1712" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M40 66 22 63M40 70 23 72M80 66 98 63M80 70 97 72" stroke="#1E1712" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="38" cy="87" rx="13" ry="8" fill="#E8873B"/><ellipse cx="82" cy="87" rx="13" ry="8" fill="#E8873B"/><path d="M34 83v5M40 83v5M78 83v5M84 83v5" stroke="#A9501A" stroke-width="1.4" stroke-linecap="round"/></svg>',
-      dog: '<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="54" rx="33" ry="34" fill="#C8894E"/><ellipse cx="29" cy="45" rx="11" ry="23" transform="rotate(22 29 45)" fill="#6B4226"/><ellipse cx="91" cy="45" rx="11" ry="23" transform="rotate(-22 91 45)" fill="#6B4226"/><ellipse cx="73" cy="50" rx="10" ry="11" fill="#6B4226"/><ellipse cx="60" cy="70" rx="17" ry="13" fill="#F3E3CC"/><g class="eyes"><circle cx="47" cy="51" r="4.4" fill="#1E1712"/><circle cx="73" cy="51" r="4.4" fill="#1E1712"/><circle cx="48.3" cy="49.6" r="1.4" fill="#fff"/><circle cx="74.3" cy="49.6" r="1.4" fill="#fff"/></g><ellipse cx="60" cy="63" rx="6.5" ry="4.6" fill="#1E1712"/><path d="M60 67v4M60 71c-2 3-6 3-7.5 1M60 71c2 3 6 3 7.5 1" stroke="#1E1712" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M57 74.5h6v3.5a3 3 0 0 1-6 0z" fill="#E07A7A"/><ellipse cx="38" cy="87" rx="13" ry="8" fill="#F3E3CC"/><ellipse cx="82" cy="87" rx="13" ry="8" fill="#F3E3CC"/><path d="M34 83v5M40 83v5M78 83v5M84 83v5" stroke="#C8894E" stroke-width="1.4" stroke-linecap="round"/></svg>',
-      blackcat: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M27 44 31 7 57 30Z" fill="#241A14"/><path d="M93 44 89 7 63 30Z" fill="#241A14"/><path d="M33 36 34 17 48 30Z" fill="#5A4034"/><path d="M87 36 86 17 72 30Z" fill="#5A4034"/><ellipse cx="60" cy="56" rx="37" ry="32" fill="#241A14"/><g class="eyes"><ellipse cx="46" cy="55" rx="6" ry="6.4" fill="#F2B33D"/><ellipse cx="74" cy="55" rx="6" ry="6.4" fill="#F2B33D"/><ellipse cx="46" cy="55" rx="1.6" ry="5" fill="#1E1712"/><ellipse cx="74" cy="55" rx="1.6" ry="5" fill="#1E1712"/></g><path d="M56 66h8l-4 4.2z" fill="#C9786E"/><path d="M40 67 22 64M40 71 23 73M80 67 98 64M80 71 97 73" stroke="#FBF6EF" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="38" cy="87" rx="13" ry="8" fill="#2E231C"/><ellipse cx="82" cy="87" rx="13" ry="8" fill="#2E231C"/></svg>',
-      bunny: '<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="45" cy="24" rx="9" ry="24" transform="rotate(-10 45 24)" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="75" cy="24" rx="9" ry="24" transform="rotate(10 75 24)" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="45" cy="26" rx="4" ry="17" transform="rotate(-10 45 26)" fill="#F4C3AE"/><ellipse cx="75" cy="26" rx="4" ry="17" transform="rotate(10 75 26)" fill="#F4C3AE"/><ellipse cx="60" cy="60" rx="32" ry="29" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><g class="eyes"><circle cx="48" cy="57" r="4" fill="#1E1712"/><circle cx="72" cy="57" r="4" fill="#1E1712"/><circle cx="49.2" cy="55.7" r="1.3" fill="#fff"/><circle cx="73.2" cy="55.7" r="1.3" fill="#fff"/></g><path d="M57 66h6l-3 3.4z" fill="#D9746A"/><path d="M60 69.4c0 2.6-2.6 3.8-4.6 2.8M60 69.4c0 2.6 2.6 3.8 4.6 2.8" stroke="#6B4226" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="68" rx="5" ry="3" fill="#F4C3AE" opacity=".6"/><ellipse cx="76" cy="68" rx="5" ry="3" fill="#F4C3AE" opacity=".6"/><ellipse cx="40" cy="87" rx="12" ry="7.5" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="80" cy="87" rx="12" ry="7.5" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/></svg>'
+      cat: {
+        head: '<path d="M27 44 33 9 57 30Z" fill="#E07B2E"/><path d="M93 44 87 9 63 30Z" fill="#E07B2E"/><path d="M33 36 36 18 48 30Z" fill="#F4B79A"/><path d="M87 36 84 18 72 30Z" fill="#F4B79A"/><ellipse cx="60" cy="56" rx="37" ry="32" fill="#E07B2E"/><path d="M60 25v10M52 26l2 8M68 26l-2 8" stroke="#A9501A" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="60" cy="72" rx="17" ry="12" fill="#FBEBDD"/><g class="eyes"><ellipse cx="46" cy="55" rx="4.2" ry="5.4" fill="#1E1712"/><ellipse cx="74" cy="55" rx="4.2" ry="5.4" fill="#1E1712"/><circle cx="47.4" cy="53.2" r="1.4" fill="#fff"/><circle cx="75.4" cy="53.2" r="1.4" fill="#fff"/></g><path d="M56 65h8l-4 4.2z" fill="#D9746A"/><path d="M60 69c0 3-3 4.5-5.5 3.2M60 69c0 3 3 4.5 5.5 3.2" stroke="#1E1712" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M40 66 22 63M40 70 23 72M80 66 98 63M80 70 97 72" stroke="#1E1712" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/>',
+        pawL: '<ellipse cx="38" cy="87" rx="13" ry="8" fill="#E8873B"/>' + toes(38, "#A9501A"),
+        pawR: '<ellipse cx="82" cy="87" rx="13" ry="8" fill="#E8873B"/>' + toes(82, "#A9501A"),
+        fur: "#E07B2E", eyes: [[46, 55], [74, 55]], lid: INK
+      },
+      dog: {
+        head: '<ellipse cx="60" cy="54" rx="33" ry="34" fill="#C8894E"/><ellipse cx="29" cy="45" rx="11" ry="23" transform="rotate(22 29 45)" fill="#6B4226"/><ellipse cx="91" cy="45" rx="11" ry="23" transform="rotate(-22 91 45)" fill="#6B4226"/><ellipse cx="73" cy="50" rx="10" ry="11" fill="#6B4226"/><ellipse cx="60" cy="70" rx="17" ry="13" fill="#F3E3CC"/><g class="eyes"><circle cx="47" cy="51" r="4.4" fill="#1E1712"/><circle cx="73" cy="51" r="4.4" fill="#1E1712"/><circle cx="48.3" cy="49.6" r="1.4" fill="#fff"/><circle cx="74.3" cy="49.6" r="1.4" fill="#fff"/></g><ellipse cx="60" cy="63" rx="6.5" ry="4.6" fill="#1E1712"/><path d="M60 67v4M60 71c-2 3-6 3-7.5 1M60 71c2 3 6 3 7.5 1" stroke="#1E1712" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M57 74.5h6v3.5a3 3 0 0 1-6 0z" fill="#E07A7A"/>',
+        pawL: '<ellipse cx="38" cy="87" rx="13" ry="8" fill="#F3E3CC"/>' + toes(38, CARAMEL),
+        pawR: '<ellipse cx="82" cy="87" rx="13" ry="8" fill="#F3E3CC"/>' + toes(82, CARAMEL),
+        fur: "#C8894E", pad: "#F3E3CC", eyes: [[47, 51], [73, 51]], lid: INK
+      },
+      blackcat: {
+        head: '<path d="M27 44 31 7 57 30Z" fill="#241A14"/><path d="M93 44 89 7 63 30Z" fill="#241A14"/><path d="M33 36 34 17 48 30Z" fill="#5A4034"/><path d="M87 36 86 17 72 30Z" fill="#5A4034"/><ellipse cx="60" cy="56" rx="37" ry="32" fill="#241A14"/><g class="eyes"><ellipse cx="46" cy="55" rx="6" ry="6.4" fill="#F2B33D"/><ellipse cx="74" cy="55" rx="6" ry="6.4" fill="#F2B33D"/><ellipse cx="46" cy="55" rx="1.6" ry="5" fill="#1E1712"/><ellipse cx="74" cy="55" rx="1.6" ry="5" fill="#1E1712"/></g><path d="M56 66h8l-4 4.2z" fill="#C9786E"/><path d="M40 67 22 64M40 71 23 73M80 67 98 64M80 71 97 73" stroke="#FBF6EF" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>',
+        pawL: '<ellipse cx="38" cy="87" rx="13" ry="8" fill="#2E231C"/>',
+        pawR: '<ellipse cx="82" cy="87" rx="13" ry="8" fill="#2E231C"/>',
+        fur: "#241A14", eyes: [[46, 55], [74, 55]], lid: "#C9A27E"
+      },
+      bunny: {
+        head: '<ellipse cx="45" cy="24" rx="9" ry="24" transform="rotate(-10 45 24)" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="75" cy="24" rx="9" ry="24" transform="rotate(10 75 24)" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="45" cy="26" rx="4" ry="17" transform="rotate(-10 45 26)" fill="#F4C3AE"/><ellipse cx="75" cy="26" rx="4" ry="17" transform="rotate(10 75 26)" fill="#F4C3AE"/><ellipse cx="60" cy="60" rx="32" ry="29" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><g class="eyes"><circle cx="48" cy="57" r="4" fill="#1E1712"/><circle cx="72" cy="57" r="4" fill="#1E1712"/><circle cx="49.2" cy="55.7" r="1.3" fill="#fff"/><circle cx="73.2" cy="55.7" r="1.3" fill="#fff"/></g><path d="M57 66h6l-3 3.4z" fill="#D9746A"/><path d="M60 69.4c0 2.6-2.6 3.8-4.6 2.8M60 69.4c0 2.6 2.6 3.8 4.6 2.8" stroke="#6B4226" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="68" rx="5" ry="3" fill="#F4C3AE" opacity=".6"/><ellipse cx="76" cy="68" rx="5" ry="3" fill="#F4C3AE" opacity=".6"/>',
+        pawL: '<ellipse cx="40" cy="87" rx="12" ry="7.5" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/>',
+        pawR: '<ellipse cx="80" cy="87" rx="12" ry="7.5" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/>',
+        fur: "#F7EDE1", eyes: [[48, 57], [72, 57]], lid: INK
+      }
     };
-    var order = ["cat", "dog", "blackcat", "bunny"];
-    var spots = [80, 12, 66, 24, 86, 40];   // % from the left, varied so the animals don't line up
+
+    /* What each animal is doing. "over" is drawn on the face, under the paws (so paws grip it);
+       "top" is drawn last; "noPawR" leaves the right paw free (it's waving). */
+    var P = {
+      // The problem: puzzled by contradictory advice
+      puzzled: function () {
+        return { over: '<g class="p-bob"><text x="106" y="36" font-size="30" font-weight="700" fill="' + GINGER_INK + '" text-anchor="middle">?</text><text x="12" y="27" font-size="19" font-weight="700" fill="' + CARAMEL + '" text-anchor="middle" transform="rotate(-14 12 27)">?</text></g>' };
+      },
+      // How VETeran works: inspecting the evidence with a magnifying glass
+      magnifier: function (a) {
+        var e = a.eyes[1];
+        return { over: '<g class="p-scan"><path d="M' + (e[0] + 7) + ' ' + (e[1] + 8) + 'L' + (e[0] + 14) + ' 83" stroke="' + COCOA + '" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="11.5" fill="rgba(255,253,249,.45)" stroke="' + INK + '" stroke-width="3"/>' +
+          '<g class="eyes"><ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="6.5" ry="8" fill="' + INK + '"/><circle cx="' + (e[0] + 2.6) + '" cy="' + (e[1] - 3) + '" r="2.3" fill="#fff"/></g>' +
+          '<path d="M' + (e[0] - 7) + ' ' + (e[1] - 4) + 'a8 8 0 0 1 5-5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>' };
+      },
+      // Roadmap: holding up a map with a dotted route to the X
+      map: function () {
+        return { over: '<path d="M24 70 45 66 60 70 75 66 96 70V92L75 88 60 92 45 88 24 92Z" fill="#F7EDE1" stroke="' + COCOA + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M45 66V88M60 70V92M75 66V88" stroke="' + COCOA + '" stroke-opacity=".28" stroke-width="1"/>' +
+          '<path d="M31 86C38 78 47 84 54 78S68 73 74 80 84 79 86 75" stroke="' + GINGER + '" stroke-width="1.8" stroke-dasharray="3 2.6" fill="none" stroke-linecap="round"/>' +
+          '<path class="p-bob" d="M85 70l5 5m0-5-5 5" stroke="' + GINGER_INK + '" stroke-width="2.2" stroke-linecap="round"/>' };
+      },
+      // Gallery: holding a camera, with a flash now and then
+      camera: function () {
+        return { over: '<rect x="45" y="67" width="11" height="6" rx="1.5" fill="#3A2E26"/><rect x="36" y="70" width="48" height="22" rx="5" fill="' + INK + '"/>' +
+          '<circle cx="60" cy="81" r="8.5" fill="#3A2E26" stroke="' + CARAMEL + '" stroke-width="2"/><circle cx="60" cy="81" r="4" fill="#5C4A3E"/><circle cx="57.6" cy="78.6" r="1.5" fill="#fff" opacity=".8"/>' +
+          '<rect x="71" y="73" width="8" height="4" rx="1" fill="#F2B33D"/>' +
+          '<path class="p-flash" d="M84 60l1.8 5.2 5.2 1.8-5.2 1.8L84 74l-1.8-5.2L77 67l5.2-1.8z" fill="#F2B33D"/>' };
+      },
+      // Contact: carrying a letter in its mouth
+      letter: function () {
+        return { over: '<g class="p-tilt"><rect x="43" y="68" width="34" height="21" rx="2" fill="' + PAPER + '" stroke="' + COCOA + '" stroke-width="1.4"/>' +
+          '<path d="M43.7 69 60 80.5 76.3 69" stroke="' + COCOA + '" stroke-width="1.4" fill="none" stroke-linejoin="round"/>' +
+          '<path d="M60 84.6c-2.6-1.8-4-3-4-4.6a2 2 0 0 1 4-.6 2 2 0 0 1 4 .6c0 1.6-1.4 2.8-4 4.6z" fill="' + GINGER + '"/></g>' };
+      },
+      // Footer: waving goodbye
+      wave: function (a) {
+        return { noPawR: true, top: '<g class="p-wave"><path d="M86 92 97 66" stroke="' + a.fur + '" stroke-width="12" stroke-linecap="round"/>' +
+          '<ellipse cx="98" cy="60" rx="9" ry="10.5" fill="' + (a.pad || a.fur) + '"/><path d="M94.5 55v4M98 54v4.5M101.5 55v4" stroke="' + CARAMEL + '" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<path d="M108 52q3 4 0 8M111.5 49q4.5 7 0 14" stroke="' + CARAMEL + '" stroke-width="1.4" fill="none" stroke-linecap="round" class="p-bob"/></g>' };
+      },
+      // Reports: reading glasses and a document
+      reading: function (a) {
+        var l = a.eyes[0], r = a.eyes[1], frame = a === A.blackcat ? GINGER : INK;
+        return { over: '<rect x="40" y="66" width="40" height="26" rx="2" fill="' + PAPER + '" stroke="' + COCOA + '" stroke-width="1.3"/>' +
+          '<path d="M46 73h28M46 78h28M46 83h18" stroke="' + CARAMEL + '" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<g fill="rgba(255,253,249,.18)" stroke="' + frame + '" stroke-width="2.2"><circle cx="' + l[0] + '" cy="' + l[1] + '" r="8"/><circle cx="' + r[0] + '" cy="' + r[1] + '" r="8"/></g>' +
+          '<path d="M' + (l[0] + 8) + ' ' + (l[1] - 1) + 'Q60 ' + (l[1] - 5) + ' ' + (r[0] - 8) + ' ' + (r[1] - 1) + 'M' + (l[0] - 8) + ' ' + (l[1] - 1) + 'L' + (l[0] - 19) + ' ' + (l[1] - 5) + 'M' + (r[0] + 8) + ' ' + (r[1] - 1) + 'L' + (r[0] + 19) + ' ' + (r[1] - 5) + '" stroke="' + frame + '" stroke-width="2" fill="none" stroke-linecap="round"/>' };
+      },
+      // Coming soon: asleep until it's ready
+      asleep: function (a) {
+        var lids = a.eyes.map(function (e) { return 'M' + (e[0] - 5) + ' ' + e[1] + 'q5 4.5 10 0'; }).join("");
+        return { cls: "asleep", over: '<path d="' + lids + '" stroke="' + a.lid + '" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '<g class="p-zz" fill="' + GINGER_INK + '" font-weight="700"><text x="100" y="44" font-size="11">z</text><text x="105" y="32" font-size="14">z</text><text x="110" y="18" font-size="17">Z</text></g>' };
+      },
+      // Presentations: pointing at a little chart on an easel
+      presenting: function () {
+        return { over: '<path d="M104 34 100 44M113 34 117 44" stroke="' + COCOA + '" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<rect x="97" y="13" width="22" height="21" rx="2" fill="' + PAPER + '" stroke="' + COCOA + '" stroke-width="1.3"/>' +
+          '<path d="M102 29v-4M107 29v-8M112 29v-11" stroke="' + GINGER + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<g class="p-point"><path d="M84 84 100 33" stroke="' + CARAMEL + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="100" cy="33" r="1.8" fill="' + GINGER_INK + '"/></g>' };
+      },
+      // Meeting minutes: taking notes with a pencil
+      notes: function () {
+        return { over: '<rect x="34" y="72" width="36" height="20" rx="2" fill="' + PAPER + '" stroke="' + COCOA + '" stroke-width="1.3"/>' +
+          '<path d="M39 72v-3M45 72v-3M51 72v-3M57 72v-3M63 72v-3" stroke="' + COCOA + '" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<path d="M39 78h26M39 83h26M39 88h14" stroke="' + CARAMEL + '" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<g class="p-write"><path d="M90 88 76 71" stroke="#F2B33D" stroke-width="4.5" stroke-linecap="round"/><path d="M77.7 69.6 72.8 67.1l1.5 5.3z" fill="' + INK + '"/></g>' };
+      }
+    };
+
+    function svg(animal, action) {
+      var a = A[animal], p = P[action](a);
+      return '<svg viewBox="0 0 120 90" aria-hidden="true"' + (p.cls ? ' class="' + p.cls + '"' : "") + '>' +
+        a.head + (p.over || "") + a.pawL + (p.noPawR ? "" : a.pawR) + (p.top || "") + '</svg>';
+    }
+
     var hosts = [];
-    function add(host, animal, left) {
+    function add(host, animal, action, left) {
       if (!host) return;
       host.classList.add("peek-host");
-      var p = document.createElement("div");
-      p.className = "peek";
-      p.style.left = left + "%";
-      p.innerHTML = '<div class="peek-inner">' + A[animal] + '</div>';
-      host.insertBefore(p, host.firstChild);   // first, so :last-child rules on the host still apply
+      var el = document.createElement("div");
+      el.className = "peek";
+      el.style.left = left + "%";
+      el.innerHTML = '<div class="peek-inner">' + svg(animal, action) + '</div>';
+      host.insertBefore(el, host.firstChild);   // first, so :last-child rules on the host still apply
       hosts.push(host);
     }
-    var n = 0;
-    function next() { return order[n++ % order.length]; }
-    function spot() { return spots[(n - 1) % spots.length]; }
 
-    document.querySelectorAll("#about .panel, #contact .panel").forEach(function (el) { add(el, next(), spot()); });
-    var members = document.querySelectorAll("#team-grid .member");
-    [1, 3].forEach(function (i) { if (members[i]) add(members[i], next(), 50); });
-    add(document.getElementById("gallery"), next(), 82);
-    document.querySelectorAll("#courses .doc-list").forEach(function (el, i) { add(el, next(), i % 2 ? 72 : 88); });   // right side, clear of the section headings
-    add(document.querySelector("footer"), "cat", 88);
+    // Home page: matched to each About panel by its heading
+    document.querySelectorAll("#about .panel").forEach(function (el) {
+      var h = (el.querySelector("h3") || {}).textContent || "";
+      if (/problem/i.test(h)) add(el, "blackcat", "puzzled", 84);
+      else if (/work/i.test(h)) add(el, "cat", "magnifier", 14);
+      else if (/road/i.test(h)) add(el, "dog", "map", 80);
+    });
+    add(document.getElementById("gallery"), "bunny", "camera", 82);
+    add(document.getElementById("contact-list"), "cat", "letter", 18);
+    add(document.querySelector("footer"), "dog", "wave", 88);
+
+    // Documents page: matched to each section's title and state
+    document.querySelectorAll("#courses .course").forEach(function (sec, i) {
+      var title = (sec.querySelector("h2") || {}).textContent || "";
+      var list = sec.querySelector(".doc-list");
+      var allSoon = list && !list.querySelector(".doc:not(.off)");
+      var left = i % 2 ? 72 : 88;
+      if (allSoon) add(list, "bunny", "asleep", left);
+      else if (/present/i.test(title)) add(list, "blackcat", "presenting", left);
+      else if (/minute|meeting/i.test(title)) add(list, "dog", "notes", left);
+      else add(list, "cat", "reading", left);
+    });
 
     var peeks = function (host) { return host.querySelectorAll(":scope > .peek"); };
     if (!("IntersectionObserver" in window)) {
