@@ -69,49 +69,6 @@
     if (signedIn) showTeamNav();
   })();
 
-  /* ---------- Floating bubbles ---------- */
-  (function bubbles() {
-    var box = document.querySelector(".bubbles");
-    if (!box) return;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var w = window.innerWidth, h = window.innerHeight;
-    var count = w < 700 ? 8 : 15;
-    var tints = [
-      "radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(205,232,203,.85) 45%, rgba(170,214,167,.8))",
-      "radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(200,226,239,.85) 45%, rgba(160,204,226,.8))",
-      "radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(224,226,225,.85) 45%, rgba(196,199,198,.8))"
-    ];
-    var list = [];
-    for (var i = 0; i < count; i++) {
-      var size = Math.random() * 110 + 40;
-      var el = document.createElement("div");
-      el.className = "bubble";
-      el.style.width = el.style.height = size + "px";
-      el.style.background = tints[i % tints.length];
-      box.appendChild(el);
-      list.push({
-        el: el, size: size,
-        x: Math.random() * Math.max(1, w - size), y: Math.random() * Math.max(1, h - size),
-        vx: (Math.random() - 0.5) * 1.0, vy: (Math.random() - 0.5) * 1.0
-      });
-    }
-    function place(b) { b.el.style.transform = "translate3d(" + b.x + "px," + b.y + "px,0)"; }
-    list.forEach(place);
-    if (reduce) return;
-    window.addEventListener("resize", function () { w = window.innerWidth; h = window.innerHeight; });
-    (function tick() {
-      list.forEach(function (b) {
-        b.x += b.vx; b.y += b.vy;
-        if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
-        if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); }
-        if (b.x + b.size > w) { b.x = w - b.size; b.vx = -Math.abs(b.vx); }
-        if (b.y + b.size > h) { b.y = h - b.size; b.vy = -Math.abs(b.vy); }
-        place(b);
-      });
-      requestAnimationFrame(tick);
-    })();
-  })();
-
   /* ---------- Team ---------- */
   (function team() {
     var box = document.getElementById("team-grid");
@@ -253,5 +210,55 @@
         });
       }
     });
+  })();
+  /* ---------- Peeking animals (decoration only) ----------
+     Small animals hide behind the top edge of cards and pop up when the card scrolls into view;
+     hovering the card makes them pop all the way up. Not used on the Edit page. */
+  (function peekers() {
+    if (document.querySelector(".admin-wrap")) return;
+    var A = {
+      cat: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M27 44 33 9 57 30Z" fill="#E07B2E"/><path d="M93 44 87 9 63 30Z" fill="#E07B2E"/><path d="M33 36 36 18 48 30Z" fill="#F4B79A"/><path d="M87 36 84 18 72 30Z" fill="#F4B79A"/><ellipse cx="60" cy="56" rx="37" ry="32" fill="#E07B2E"/><path d="M60 25v10M52 26l2 8M68 26l-2 8" stroke="#A9501A" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="60" cy="72" rx="17" ry="12" fill="#FBEBDD"/><g class="eyes"><ellipse cx="46" cy="55" rx="4.2" ry="5.4" fill="#1E1712"/><ellipse cx="74" cy="55" rx="4.2" ry="5.4" fill="#1E1712"/><circle cx="47.4" cy="53.2" r="1.4" fill="#fff"/><circle cx="75.4" cy="53.2" r="1.4" fill="#fff"/></g><path d="M56 65h8l-4 4.2z" fill="#D9746A"/><path d="M60 69c0 3-3 4.5-5.5 3.2M60 69c0 3 3 4.5 5.5 3.2" stroke="#1E1712" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M40 66 22 63M40 70 23 72M80 66 98 63M80 70 97 72" stroke="#1E1712" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="38" cy="87" rx="13" ry="8" fill="#E8873B"/><ellipse cx="82" cy="87" rx="13" ry="8" fill="#E8873B"/><path d="M34 83v5M40 83v5M78 83v5M84 83v5" stroke="#A9501A" stroke-width="1.4" stroke-linecap="round"/></svg>',
+      dog: '<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="54" rx="33" ry="34" fill="#C8894E"/><ellipse cx="29" cy="45" rx="11" ry="23" transform="rotate(22 29 45)" fill="#6B4226"/><ellipse cx="91" cy="45" rx="11" ry="23" transform="rotate(-22 91 45)" fill="#6B4226"/><ellipse cx="73" cy="50" rx="10" ry="11" fill="#6B4226"/><ellipse cx="60" cy="70" rx="17" ry="13" fill="#F3E3CC"/><g class="eyes"><circle cx="47" cy="51" r="4.4" fill="#1E1712"/><circle cx="73" cy="51" r="4.4" fill="#1E1712"/><circle cx="48.3" cy="49.6" r="1.4" fill="#fff"/><circle cx="74.3" cy="49.6" r="1.4" fill="#fff"/></g><ellipse cx="60" cy="63" rx="6.5" ry="4.6" fill="#1E1712"/><path d="M60 67v4M60 71c-2 3-6 3-7.5 1M60 71c2 3 6 3 7.5 1" stroke="#1E1712" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M57 74.5h6v3.5a3 3 0 0 1-6 0z" fill="#E07A7A"/><ellipse cx="38" cy="87" rx="13" ry="8" fill="#F3E3CC"/><ellipse cx="82" cy="87" rx="13" ry="8" fill="#F3E3CC"/><path d="M34 83v5M40 83v5M78 83v5M84 83v5" stroke="#C8894E" stroke-width="1.4" stroke-linecap="round"/></svg>',
+      blackcat: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M27 44 31 7 57 30Z" fill="#241A14"/><path d="M93 44 89 7 63 30Z" fill="#241A14"/><path d="M33 36 34 17 48 30Z" fill="#5A4034"/><path d="M87 36 86 17 72 30Z" fill="#5A4034"/><ellipse cx="60" cy="56" rx="37" ry="32" fill="#241A14"/><g class="eyes"><ellipse cx="46" cy="55" rx="6" ry="6.4" fill="#F2B33D"/><ellipse cx="74" cy="55" rx="6" ry="6.4" fill="#F2B33D"/><ellipse cx="46" cy="55" rx="1.6" ry="5" fill="#1E1712"/><ellipse cx="74" cy="55" rx="1.6" ry="5" fill="#1E1712"/></g><path d="M56 66h8l-4 4.2z" fill="#C9786E"/><path d="M40 67 22 64M40 71 23 73M80 67 98 64M80 71 97 73" stroke="#FBF6EF" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="38" cy="87" rx="13" ry="8" fill="#2E231C"/><ellipse cx="82" cy="87" rx="13" ry="8" fill="#2E231C"/></svg>',
+      bunny: '<svg viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="45" cy="24" rx="9" ry="24" transform="rotate(-10 45 24)" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="75" cy="24" rx="9" ry="24" transform="rotate(10 75 24)" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="45" cy="26" rx="4" ry="17" transform="rotate(-10 45 26)" fill="#F4C3AE"/><ellipse cx="75" cy="26" rx="4" ry="17" transform="rotate(10 75 26)" fill="#F4C3AE"/><ellipse cx="60" cy="60" rx="32" ry="29" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><g class="eyes"><circle cx="48" cy="57" r="4" fill="#1E1712"/><circle cx="72" cy="57" r="4" fill="#1E1712"/><circle cx="49.2" cy="55.7" r="1.3" fill="#fff"/><circle cx="73.2" cy="55.7" r="1.3" fill="#fff"/></g><path d="M57 66h6l-3 3.4z" fill="#D9746A"/><path d="M60 69.4c0 2.6-2.6 3.8-4.6 2.8M60 69.4c0 2.6 2.6 3.8 4.6 2.8" stroke="#6B4226" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="68" rx="5" ry="3" fill="#F4C3AE" opacity=".6"/><ellipse cx="76" cy="68" rx="5" ry="3" fill="#F4C3AE" opacity=".6"/><ellipse cx="40" cy="87" rx="12" ry="7.5" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/><ellipse cx="80" cy="87" rx="12" ry="7.5" fill="#F7EDE1" stroke="#E2CDB5" stroke-width="1.5"/></svg>'
+    };
+    var order = ["cat", "dog", "blackcat", "bunny"];
+    var spots = [80, 12, 66, 24, 86, 40];   // % from the left, varied so the animals don't line up
+    var hosts = [];
+    function add(host, animal, left) {
+      if (!host) return;
+      host.classList.add("peek-host");
+      var p = document.createElement("div");
+      p.className = "peek";
+      p.style.left = left + "%";
+      p.innerHTML = '<div class="peek-inner">' + A[animal] + '</div>';
+      host.insertBefore(p, host.firstChild);   // first, so :last-child rules on the host still apply
+      hosts.push(host);
+    }
+    var n = 0;
+    function next() { return order[n++ % order.length]; }
+    function spot() { return spots[(n - 1) % spots.length]; }
+
+    document.querySelectorAll("#about .panel, #contact .panel").forEach(function (el) { add(el, next(), spot()); });
+    var members = document.querySelectorAll("#team-grid .member");
+    [1, 3].forEach(function (i) { if (members[i]) add(members[i], next(), 50); });
+    add(document.getElementById("gallery"), next(), 82);
+    document.querySelectorAll("#courses .doc-list").forEach(function (el, i) { add(el, next(), i % 2 ? 72 : 88); });   // right side, clear of the section headings
+    add(document.querySelector("footer"), "cat", 88);
+
+    var peeks = function (host) { return host.querySelectorAll(":scope > .peek"); };
+    if (!("IntersectionObserver" in window)) {
+      hosts.forEach(function (h) { peeks(h).forEach(function (p) { p.classList.add("up"); }); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        peeks(e.target).forEach(function (p) {
+          if (e.isIntersecting) setTimeout(function () { p.classList.add("up"); }, 150 + Math.random() * 350);
+          else p.classList.remove("up");
+        });
+      });
+    }, { threshold: 0.25 });
+    hosts.forEach(function (h) { io.observe(h); });
   })();
 })();

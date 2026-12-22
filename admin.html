@@ -8,11 +8,12 @@
   <link rel="icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    body { background: #f6f8f7; }
+    body { background: var(--cream); }
     .admin-wrap { max-width: 980px; }
+    .admin-wrap .panel + .panel { margin-top: 24px; }
     .admin-title { text-align: left; font-size: clamp(30px, 4vw, 40px); padding: 48px 0 6px; }
     .admin-sub { color: var(--muted); margin: 0 0 24px; }
     .panel h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -21,17 +22,17 @@
     label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input[type=text], input[type=url], input[type=email], input[type=password], input[type=date] {
       width: 100%; font: 15px var(--font); color: var(--ink);
-      padding: 9px 12px; border: 1px solid #d5dad8; border-radius: 6px; background: #fff;
+      padding: 9px 12px; border: 1px solid rgba(107, 66, 38, .22); border-radius: 10px; background: var(--glass-strong);
     }
-    input:focus { outline: 2px solid rgba(63, 159, 69, .35); border-color: var(--green); }
+    input:focus { outline: 3px solid rgba(217, 112, 42, .22); border-color: var(--ginger); }
     .fields { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
     .fields .full { grid-column: 1 / -1; }
 
     .sbtn {
-      border: 1px solid #d5dad8; background: #fff; color: var(--ink); cursor: pointer;
-      font: 600 13px var(--font); padding: 6px 11px; border-radius: 6px; white-space: nowrap;
+      border: 1px solid rgba(107, 66, 38, .22); background: var(--glass-strong); color: var(--ink); cursor: pointer;
+      font: 500 13px var(--font); padding: 6px 12px; border-radius: 999px; white-space: nowrap;
     }
-    .sbtn:hover { border-color: var(--green); color: var(--green-dark); }
+    .sbtn:hover { border-color: var(--ginger); color: var(--ginger-ink); }
     .sbtn.danger:hover { border-color: #c0392b; color: #c0392b; }
     .sbtn:disabled { opacity: .45; cursor: default; }
     .file-btn { position: relative; overflow: hidden; display: inline-block; }
@@ -43,17 +44,17 @@
     .row .grow { flex: 1; min-width: 0; }
     .row .tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .av { width: 76px; height: 76px; flex: none; border-radius: 50%; overflow: hidden; position: relative;
-          background: linear-gradient(135deg, var(--green), var(--blue)); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 22px; }
+          background: linear-gradient(145deg, #E8A266, var(--ginger) 50%, var(--cocoa)); color: var(--milk); display: grid; place-items: center; font-weight: 700; font-size: 22px; }
     .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
     .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-    .thumb { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-    .thumb .img { aspect-ratio: 4 / 3; background: #eef1f0; display: grid; place-items: center; }
+    .thumb { background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .thumb .img { aspect-ratio: 4 / 3; background: var(--sand); display: grid; place-items: center; }
     .thumb .img img { width: 100%; height: 100%; object-fit: cover; }
     .thumb .body { padding: 10px; }
     .thumb .tools { display: flex; gap: 6px; margin-top: 8px; }
 
-    .course-box { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-top: 14px; background: #fcfdfc; }
+    .course-box { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 14px; background: rgba(255, 253, 249, .55); }
     .course-box .head { display: flex; gap: 10px; align-items: flex-end; }
     .doc-row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 10px; align-items: end; padding: 12px 0; border-top: 1px dashed var(--line); }
     .doc-row:first-of-type { border-top: 0; }
@@ -61,20 +62,20 @@
     .tag-pending { display: inline-block; font-size: 12px; font-weight: 600; color: #8a5a00; background: #fff4d6; padding: 1px 8px; border-radius: 999px; margin-top: 4px; }
 
     .signin { max-width: 560px; }
-    .signin ol { padding-left: 20px; margin: 8px 0 0; font-size: 14px; color: #333; }
+    .signin ol { padding-left: 20px; margin: 8px 0 0; font-size: 14px; color: var(--ink); }
     .signin ol li { margin-bottom: 6px; }
     .signin details { margin-top: 18px; font-size: 14px; }
-    .signin summary { cursor: pointer; font-weight: 600; color: var(--blue-dark); }
+    .signin summary { cursor: pointer; font-weight: 600; color: var(--cocoa); }
     .check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 12px 0 16px; }
-    .msg { margin-top: 12px; font-size: 14px; padding: 10px 12px; border-radius: 6px; }
+    .msg { margin-top: 12px; font-size: 14px; padding: 10px 14px; border-radius: 12px; }
     .msg.err { background: #fdecea; color: #a12a1f; }
-    .msg.ok { background: #e8f5e7; color: var(--green-dark); }
-    .msg.info { background: #e3f1f8; color: var(--blue-dark); }
+    .msg.ok { background: #EAF1DF; color: #3F6327; }
+    .msg.info { background: var(--cocoa-soft); color: var(--cocoa); }
 
     .whoami { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-              background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 20px; }
-    .savebar { position: sticky; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--line);
-               box-shadow: 0 -4px 16px rgba(0,0,0,.06); margin-top: 32px; }
+              background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 14px; margin-bottom: 20px; }
+    .savebar { position: sticky; bottom: 0; z-index: 20; background: rgba(251, 246, 239, .82); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-top: 1px solid var(--line);
+               box-shadow: 0 -6px 20px -8px rgba(74, 44, 24, .14); margin-top: 32px; }
     .savebar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
     .savebar .status { font-size: 14px; color: var(--muted); }
     .savebar .status.dirty { color: #8a5a00; font-weight: 600; }
@@ -90,7 +91,7 @@
 
 <nav class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/shield.png" alt=""><span><span class="vet">VET</span><span class="eran">eran</span></span></a>
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span><span class="vet">VET</span><span class="eran">eran</span></span></a>
     <ul class="tabs">
       <li><a href="index.html">Home</a></li>
       <li><a href="documents.html">CS491/2 Documents</a></li>
@@ -382,7 +383,7 @@
     lastMsg = { text: text, kind: kind };
     statusEl.textContent = text;
     statusEl.className = "status" + (kind === "dirty" ? " dirty" : "");
-    statusEl.style.color = kind === "err" ? "#a12a1f" : kind === "ok" ? "var(--green-dark)" : "";
+    statusEl.style.color = kind === "err" ? "#a12a1f" : kind === "ok" ? "#3F6327" : "";
     updateBar();
   }
   function updateBar() {
