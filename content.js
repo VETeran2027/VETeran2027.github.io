@@ -8,22 +8,22 @@ window.SITE = {
   "team": [
     {
       "name": "Doruk Arca",
-      "photo": "",
+      "photo": "assets/team/doruk-arca.jpg",
       "logbook": ""
     },
     {
       "name": "Yağız Güven",
-      "photo": "",
+      "photo": "assets/team/yagiz-guven.jpg",
       "logbook": ""
     },
     {
       "name": "Kaan Yusuf Kayhan",
-      "photo": "",
+      "photo": "assets/team/kaan-yusuf-kayhan.jpg",
       "logbook": ""
     },
     {
       "name": "Erez Koç",
-      "photo": "",
+      "photo": "assets/team/erez-koc.jpg",
       "logbook": ""
     },
     {
